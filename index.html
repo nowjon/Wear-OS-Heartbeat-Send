@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PulseLink MVP Plan</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #080b12;
+        --panel: #111827;
+        --panel-soft: #172033;
+        --text: #f7fafc;
+        --muted: #b6c2d6;
+        --accent: #ff5c7c;
+        --accent-2: #78d7ff;
+        --good: #7ddf64;
+        --warn: #ffd166;
+        --border: rgba(255, 255, 255, 0.12);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(255, 92, 124, 0.22), transparent 34rem),
+          radial-gradient(circle at 80% 10%, rgba(120, 215, 255, 0.18), transparent 28rem),
+          var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      a {
+        color: var(--accent-2);
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      header {
+        padding: 72px 0 44px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 18px;
+        padding: 7px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 0.9rem;
+      }
+
+      .pulse-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 0 0 rgba(255, 92, 124, 0.7);
+        animation: pulse 1.4s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(255, 92, 124, 0.65);
+        }
+
+        70% {
+          transform: scale(1.25);
+          box-shadow: 0 0 0 14px rgba(255, 92, 124, 0);
+        }
+
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(255, 92, 124, 0);
+        }
+      }
+
+      h1 {
+        max-width: 850px;
+        margin: 0;
+        font-size: clamp(2.4rem, 8vw, 5.7rem);
+        line-height: 0.95;
+        letter-spacing: -0.07em;
+      }
+
+      .hero-copy {
+        max-width: 780px;
+        margin: 24px 0 0;
+        color: var(--muted);
+        font-size: clamp(1.08rem, 2vw, 1.35rem);
+      }
+
+      .hero-grid,
+      .two-column,
+      .three-column {
+        display: grid;
+        gap: 18px;
+      }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+        align-items: stretch;
+        margin-top: 42px;
+      }
+
+      .two-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .three-column {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+        box-shadow: var(--shadow);
+        padding: 26px;
+      }
+
+      .card.soft {
+        background: rgba(17, 24, 39, 0.78);
+        box-shadow: none;
+      }
+
+      .watch-demo {
+        display: grid;
+        place-items: center;
+        min-height: 390px;
+      }
+
+      .watch {
+        position: relative;
+        width: 238px;
+        height: 286px;
+        border-radius: 52px;
+        background: #05070d;
+        border: 10px solid #273044;
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+          0 28px 80px rgba(0, 0, 0, 0.55);
+      }
+
+      .watch::before,
+      .watch::after {
+        position: absolute;
+        left: 50%;
+        width: 84px;
+        height: 56px;
+        content: "";
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, #242c3a, #111827);
+      }
+
+      .watch::before {
+        top: -62px;
+        border-radius: 28px 28px 10px 10px;
+      }
+
+      .watch::after {
+        bottom: -62px;
+        border-radius: 10px 10px 28px 28px;
+      }
+
+      .watch-screen {
+        position: absolute;
+        inset: 16px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 38px;
+        background:
+          radial-gradient(circle, rgba(255, 92, 124, 0.28), transparent 7rem),
+          linear-gradient(180deg, #111827, #060810);
+      }
+
+      .heart {
+        position: relative;
+        width: 82px;
+        height: 74px;
+        transform: rotate(-45deg);
+        background: var(--accent);
+        animation: heartbeat 1.1s infinite;
+      }
+
+      .heart::before,
+      .heart::after {
+        position: absolute;
+        width: 82px;
+        height: 74px;
+        content: "";
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .heart::before {
+        top: -41px;
+        left: 0;
+      }
+
+      .heart::after {
+        top: 0;
+        left: 41px;
+      }
+
+      @keyframes heartbeat {
+        0%,
+        40%,
+        100% {
+          transform: rotate(-45deg) scale(1);
+        }
+
+        12% {
+          transform: rotate(-45deg) scale(1.18);
+        }
+
+        22% {
+          transform: rotate(-45deg) scale(0.98);
+        }
+      }
+
+      .watch-label {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        left: 18px;
+        padding: 11px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--muted);
+        font-size: 0.83rem;
+        text-align: center;
+      }
+
+      section {
+        margin: 28px 0;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        font-size: clamp(1.7rem, 4vw, 2.7rem);
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+
+      h3 {
+        margin: 0 0 10px;
+        font-size: 1.1rem;
+      }
+
+      p,
+      li {
+        color: var(--muted);
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .badge {
+        padding: 8px 11px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.05);
+        font-size: 0.9rem;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 14px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .step:last-child {
+        border-bottom: 0;
+      }
+
+      .step-number {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: rgba(255, 92, 124, 0.16);
+        color: #ffdce4;
+        font-weight: 700;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 16px;
+      }
+
+      .phase {
+        display: grid;
+        gap: 8px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.045);
+      }
+
+      .phase strong {
+        color: var(--text);
+      }
+
+      .callout {
+        border-left: 4px solid var(--warn);
+      }
+
+      .success {
+        border-left: 4px solid var(--good);
+      }
+
+      .risk-list li + li {
+        margin-top: 12px;
+      }
+
+      footer {
+        padding: 28px 0 52px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 860px) {
+        header {
+          padding-top: 42px;
+        }
+
+        .hero-grid,
+        .two-column,
+        .three-column {
+          grid-template-columns: 1fr;
+        }
+
+        .watch-demo {
+          min-height: 340px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Pixel Watch and Android MVP concept
+        </div>
+        <h1>PulseLink: send a recorded heartbeat through Messages.</h1>
+        <p class="hero-copy">
+          A Wear OS-first social app that records a short heartbeat clip from a Pixel Watch, turns it into an
+          animation and haptic pattern, then shares it through Android Messages so one person, a group, or a
+          phone-only recipient can play it back.
+        </p>
+
+        <div class="hero-grid">
+          <article class="card">
+            <h2>MVP definition</h2>
+            <p>
+              The first version should be an intentional, user-triggered sharing flow: hold on the watch for roughly
+              two seconds to start recording, capture a short heartbeat clip, preview it, and share it through the
+              Android system share sheet with Messages as the preferred channel.
+            </p>
+            <div class="badge-row" aria-label="MVP features">
+              <span class="badge">Wear OS recording</span>
+              <span class="badge">Phone playback</span>
+              <span class="badge">Watch playback</span>
+              <span class="badge">Messages groups</span>
+              <span class="badge">USA Play Store target</span>
+            </div>
+          </article>
+
+          <aside class="card watch-demo" aria-label="Heartbeat playback preview">
+            <div class="watch">
+              <div class="watch-screen">
+                <div class="heart" aria-hidden="true"></div>
+                <div class="watch-label">Recorded pulse clip</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </header>
+
+      <section class="two-column">
+        <article class="card soft">
+          <h2>Product decisions</h2>
+          <ul>
+            <li>Use recorded clips, not continuous live sharing.</li>
+            <li>Start recording after a deliberate press-and-hold gesture, initially two seconds.</li>
+            <li>Support both visual animation and vibration playback where hardware allows.</li>
+            <li>Support one-to-one and group sending by relying on Messages conversations.</li>
+            <li>Allow phone playback so recipients without a Pixel Watch can still open the clip.</li>
+            <li>Store only user-created recordings, with delete controls in the app.</li>
+          </ul>
+        </article>
+
+        <article class="card soft">
+          <h2>Recommended platform split</h2>
+          <ul>
+            <li><strong>Wear OS app:</strong> records heartbeat, previews animation/haptics, and launches share flow.</li>
+            <li><strong>Android phone app:</strong> handles permissions, clip library, phone playback, and share targets.</li>
+            <li><strong>No custom backend for MVP:</strong> Messages handles delivery, queuing, and groups.</li>
+            <li><strong>Optional standalone watch mode:</strong> let LTE/Wi-Fi watches share directly when available.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>User flow</h2>
+        <div class="step">
+          <div class="step-number">1</div>
+          <div>
+            <h3>Open PulseLink on Pixel Watch</h3>
+            <p>The app explains that the clip is personal/social, not a medical measurement, then requests heart-rate and notification permissions.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div>
+            <h3>Hold to record</h3>
+            <p>The user presses and holds for about two seconds. If testing shows this feels slow or fatiguing, adjust to a shorter long-press with a clear countdown.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div>
+            <h3>Capture the heartbeat clip</h3>
+            <p>The watch captures a short heart-rate sample and converts the beat timing into a compact playback payload for animation and haptics.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div>
+            <h3>Preview and share through Messages</h3>
+            <p>The sender previews the clip and chooses Messages from the Android share sheet. Messages provides one-to-one, group, RCS, SMS/MMS fallback, and delayed delivery behavior.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <div>
+            <h3>Recipient plays the pulse</h3>
+            <p>The recipient opens a small PulseLink attachment or deep link. On watches it animates and vibrates; on phones it animates and can use phone haptics.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="three-column">
+        <article class="card soft">
+          <h2>Clip format</h2>
+          <p>
+            Store a compact app-owned file, such as JSON with sampled beat offsets, approximate BPM, duration,
+            creation timestamp, sender display name, and an optional visual theme.
+          </p>
+          <p>
+            Avoid storing raw health streams when possible. The playback clip should be enough to recreate the emotional
+            effect without acting like a medical record.
+          </p>
+        </article>
+
+        <article class="card soft">
+          <h2>RCS and Messages</h2>
+          <p>
+            Android apps generally cannot force RCS delivery or customize RCS-native presentation the way Google
+            Messages can internally. The MVP should use the platform share intent and let Messages choose RCS, SMS, or
+            MMS based on the conversation.
+          </p>
+          <p>
+            A rich-looking share can still include a short message, thumbnail, deep link, and attachment that opens
+            PulseLink playback.
+          </p>
+        </article>
+
+        <article class="card soft">
+          <h2>Privacy stance</h2>
+          <p>
+            For the MVP, rely on Messages transport security and keep app storage local. Do not claim end-to-end
+            encryption unless the selected Messages conversation provides it.
+          </p>
+          <p>
+            A future direct-send service could add app-level end-to-end encryption, explicit trusted contacts, blocking,
+            and reporting.
+          </p>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Implementation roadmap</h2>
+        <div class="timeline">
+          <div class="phase success">
+            <strong>Phase 1: Prototype the watch recording loop</strong>
+            <span>Build a Wear OS screen with hold-to-record, Health Services heart-rate access, permission prompts, recording progress, and local preview playback.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 2: Define clip serialization and playback</strong>
+            <span>Create a compact heartbeat clip schema, save clips locally, and implement matching watch and phone animation/haptic playback.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 3: Add Android companion app</strong>
+            <span>Implement phone permissions, clip library, playback, delete controls, and watch-phone data handoff using Wear OS data APIs.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 4: Share through Messages</strong>
+            <span>Use Android share intents for clip attachments or deep links, with Messages as the intended channel and support for groups through existing conversations.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 5: Play Store hardening</strong>
+            <span>Polish onboarding, add privacy disclosures, test Pixel Watch battery impact, validate USA Play Store health-data policy requirements, and remove medical-sounding claims.</span>
+          </div>
+          <div class="phase">
+            <strong>Long-term goals</strong>
+            <span>Add trusted contacts, blocking and reporting, richer animations, configurable haptics, app-level encryption for non-Messages delivery, and broader Wear OS device support.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="two-column">
+        <article class="card callout">
+          <h2>Technical pitfalls</h2>
+          <ul class="risk-list">
+            <li><strong>Heart-rate availability:</strong> third-party access may be intermittent and can vary by watch state, battery, permissions, and sensor contact.</li>
+            <li><strong>Background limits:</strong> recording should be foreground and intentional; continuous background capture is harder and battery-heavy.</li>
+            <li><strong>RCS limitations:</strong> the app can share to Messages, but cannot guarantee an RCS send or custom RCS UI.</li>
+            <li><strong>Attachment fallback:</strong> SMS/MMS conversations may compress, reject, or fail to deliver richer payloads; deep links need a fallback install/open page.</li>
+            <li><strong>Haptic fidelity:</strong> Pixel Watch and Android phones have different motors, so playback will approximate rather than perfectly reproduce a heartbeat.</li>
+            <li><strong>Health policy:</strong> heart data is sensitive. The app needs clear consent, minimal retention, deletion, and non-medical positioning.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Open implementation choices</h2>
+          <ul>
+            <li>Choose the initial recording length after testing sensor startup time and user comfort.</li>
+            <li>Decide whether shared clips are files, links, or both. A hybrid gives the best recipient fallback.</li>
+            <li>Decide whether clips expire or remain until manually deleted.</li>
+            <li>Choose a visual identity for heartbeat cards so Messages shares look recognizable.</li>
+            <li>Validate whether standalone LTE watch sharing is reliable enough for MVP or should route through the paired phone first.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <footer class="page">
+      PulseLink is a social heartbeat sharing concept for Wear OS and Android. It is not a medical monitoring product.
+    </footer>
+  </body>
+</html>
