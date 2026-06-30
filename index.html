@@ -389,11 +389,13 @@
             <h2>MVP definition</h2>
             <p>
               The first version should be an intentional, user-triggered sharing flow: hold on the watch for roughly
-              two seconds to start recording, capture a short heartbeat clip, preview it, and share it through the
-              Android system share sheet with Messages as the preferred channel.
+              two seconds to start recording, capture a short sensor-backed heartbeat clip, preview it, and share it
+              through the Android system share sheet with Messages as the preferred channel. If the watch cannot
+              provide valid heart sensor data, the recording fails instead of generating an estimated or synthetic pulse.
             </p>
             <div class="badge-row" aria-label="MVP features">
               <span class="badge">Wear OS recording</span>
+              <span class="badge">Authentic sensor data only</span>
               <span class="badge">Phone playback</span>
               <span class="badge">Watch playback</span>
               <span class="badge">Messages groups</span>
@@ -418,6 +420,8 @@
           <ul>
             <li>Use recorded clips, not continuous live sharing.</li>
             <li>Start recording after a deliberate press-and-hold gesture, initially two seconds.</li>
+            <li>Require valid watch heart sensor data; do not fabricate, smooth over, or replace missing samples with a generic heartbeat.</li>
+            <li>Fail clearly when sensor data cannot be captured, with guidance to tighten the watch, retry, or check permissions.</li>
             <li>Support both visual animation and vibration playback where hardware allows.</li>
             <li>Support one-to-one and group sending by relying on Messages conversations.</li>
             <li>Allow phone playback so recipients without a Pixel Watch can still open the clip.</li>
@@ -456,7 +460,7 @@
           <div class="step-number">3</div>
           <div>
             <h3>Capture the heartbeat clip</h3>
-            <p>The watch captures a short heart-rate sample and converts the beat timing into a compact playback payload for animation and haptics.</p>
+            <p>The watch captures a short heart sensor sample and converts the observed beat timing into a compact playback payload for animation and haptics. If the sensor is unavailable, permissions are missing, contact quality is poor, or the sample is too sparse to be authentic, the app stops and shows a failed-recording message.</p>
           </div>
         </div>
         <div class="step">
@@ -479,12 +483,14 @@
         <article class="card soft">
           <h2>Clip format</h2>
           <p>
-            Store a compact app-owned file, such as JSON with sampled beat offsets, approximate BPM, duration,
-            creation timestamp, sender display name, and an optional visual theme.
+            Store a compact app-owned file, such as JSON with sensor-derived beat offsets, BPM calculated from those
+            samples, duration, creation timestamp, sender display name, sensor quality metadata, and an optional visual
+            theme.
           </p>
           <p>
-            Avoid storing raw health streams when possible. The playback clip should be enough to recreate the emotional
-            effect without acting like a medical record.
+            Avoid storing raw health streams when possible, but keep enough provenance to prove the clip came from a
+            real recording session. The playback clip should recreate the authentic rhythm without acting like a medical
+            record.
           </p>
         </article>
 
@@ -519,7 +525,7 @@
         <div class="timeline">
           <div class="phase success">
             <strong>Phase 1: Prototype the watch recording loop</strong>
-            <span>Build a Wear OS screen with hold-to-record, Health Services heart-rate access, permission prompts, recording progress, and local preview playback.</span>
+            <span>Build a Wear OS screen with hold-to-record, Health Services heart-rate access, permission prompts, recording progress, explicit sensor failure states, and local preview playback.</span>
           </div>
           <div class="phase">
             <strong>Phase 2: Define clip serialization and playback</strong>
@@ -548,7 +554,7 @@
         <article class="card callout">
           <h2>Technical pitfalls</h2>
           <ul class="risk-list">
-            <li><strong>Heart-rate availability:</strong> third-party access may be intermittent and can vary by watch state, battery, permissions, and sensor contact.</li>
+            <li><strong>Heart-rate availability:</strong> third-party access may be intermittent and can vary by watch state, battery, permissions, and sensor contact. Because authenticity is required, these cases should block clip creation rather than fall back to a generic pulse.</li>
             <li><strong>Background limits:</strong> recording should be foreground and intentional; continuous background capture is harder and battery-heavy.</li>
             <li><strong>RCS limitations:</strong> the app can share to Messages, but cannot guarantee an RCS send or custom RCS UI.</li>
             <li><strong>Attachment fallback:</strong> SMS/MMS conversations may compress, reject, or fail to deliver richer payloads; deep links need a fallback install/open page.</li>
@@ -560,7 +566,7 @@
         <article class="card">
           <h2>Open implementation choices</h2>
           <ul>
-            <li>Choose the initial recording length after testing sensor startup time and user comfort.</li>
+            <li>Choose the initial recording length after testing sensor startup time, user comfort, and the minimum sample quality needed for an authentic pulse.</li>
             <li>Decide whether shared clips are files, links, or both. A hybrid gives the best recipient fallback.</li>
             <li>Decide whether clips expire or remain until manually deleted.</li>
             <li>Choose a visual identity for heartbeat cards so Messages shares look recognizable.</li>
