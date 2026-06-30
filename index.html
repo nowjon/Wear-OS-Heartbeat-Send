@@ -16,6 +16,7 @@
         --accent-2: #78d7ff;
         --good: #7ddf64;
         --warn: #ffd166;
+        --bad: #ff7a7a;
         --border: rgba(255, 255, 255, 0.12);
         --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
       }
@@ -343,8 +344,154 @@
         border-left: 4px solid var(--good);
       }
 
+      .danger {
+        border-left: 4px solid var(--bad);
+      }
+
       .risk-list li + li {
         margin-top: 12px;
+      }
+
+      /* Comparison table for share-format trade-offs */
+      .compare {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        font-size: 0.95rem;
+      }
+
+      .compare th,
+      .compare td {
+        padding: 12px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+        color: var(--muted);
+      }
+
+      .compare th {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .compare tr td:first-child {
+        color: var(--text);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .pill.win {
+        color: #04130a;
+        background: var(--good);
+      }
+
+      .pill.mid {
+        color: #1c1400;
+        background: var(--warn);
+      }
+
+      .pill.lose {
+        color: #1c0000;
+        background: var(--bad);
+      }
+
+      .pill.pick {
+        color: #04130a;
+        background: var(--accent-2);
+      }
+
+      /* Code / schema blocks */
+      pre {
+        margin: 0;
+        padding: 18px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #05070d;
+        color: #d7e2f5;
+        font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        font-size: 0.86rem;
+        line-height: 1.55;
+      }
+
+      code {
+        font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+        font-size: 0.9em;
+        color: var(--accent-2);
+      }
+
+      /* Architecture flow */
+      .flow {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .flow-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .node {
+        flex: 1 1 150px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .node strong {
+        color: var(--text);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .node small {
+        color: var(--muted);
+      }
+
+      .arrow {
+        color: var(--accent);
+        font-size: 1.4rem;
+        line-height: 1;
+      }
+
+      .tag {
+        display: inline-block;
+        margin: 2px 6px 2px 0;
+        padding: 3px 9px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.82rem;
+        color: var(--accent-2);
+        background: rgba(120, 215, 255, 0.08);
+      }
+
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+      }
+
+      .toc a {
+        padding: 6px 11px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        text-decoration: none;
+        font-size: 0.88rem;
       }
 
       footer {
@@ -367,6 +514,10 @@
         .watch-demo {
           min-height: 340px;
         }
+
+        .compare {
+          font-size: 0.86rem;
+        }
       }
     </style>
   </head>
@@ -375,30 +526,43 @@
       <header>
         <div class="eyebrow">
           <span class="pulse-dot" aria-hidden="true"></span>
-          Pixel Watch and Android MVP concept
+          Pixel Watch and Android MVP plan &middot; revision 2
         </div>
-        <h1>PulseLink: send a recorded heartbeat through Messages.</h1>
+        <h1>PulseLink: send the rhythm of a real heartbeat.</h1>
         <p class="hero-copy">
-          A Wear OS-first social app that records a short heartbeat clip from a Pixel Watch, turns it into an
-          animation and haptic pattern, then shares it through Android Messages so one person, a group, or a
-          phone-only recipient can play it back.
+          A Wear OS-first app that captures a short heartbeat from a Pixel Watch and turns it into a clip that
+          <em>anyone</em> can play back &mdash; rendered as a self-contained video for universal sharing, with a deep
+          link that unlocks animation and haptics for people who install the app.
         </p>
+
+        <nav class="toc" aria-label="Sections">
+          <a href="#revision">What changed</a>
+          <a href="#mvp">MVP</a>
+          <a href="#stack">Stack &amp; architecture</a>
+          <a href="#capture">Heartbeat capture</a>
+          <a href="#sharing">Sharing</a>
+          <a href="#schema">Clip schema</a>
+          <a href="#distribution">Distribution</a>
+          <a href="#metrics">Metrics</a>
+          <a href="#roadmap">Roadmap</a>
+          <a href="#risks">Risks</a>
+        </nav>
 
         <div class="hero-grid">
           <article class="card">
             <h2>MVP definition</h2>
             <p>
-              The first version should be an intentional, user-triggered sharing flow: hold on the watch for roughly
-              two seconds to start recording, capture a short sensor-backed heartbeat clip, preview it, and share it
-              through the Android system share sheet with Messages as the preferred channel. If the watch cannot
-              provide valid heart sensor data, the recording fails instead of generating an estimated or synthetic pulse.
+              A deliberate, sender-triggered flow: hold on the watch to start, capture a short heart-rate sample, preview
+              it, and share. The clip is exported as an <strong>MP4/GIF first</strong> so it plays in any conversation
+              with no install, and the caption carries a <strong>deep link</strong> to richer in-app playback. If the
+              watch returns no usable heart-rate data, the recording fails with guidance &mdash; it never invents a number.
             </p>
             <div class="badge-row" aria-label="MVP features">
-              <span class="badge">Wear OS recording</span>
-              <span class="badge">Authentic sensor data only</span>
-              <span class="badge">Phone playback</span>
-              <span class="badge">Watch playback</span>
-              <span class="badge">Messages groups</span>
+              <span class="badge">Wear OS capture</span>
+              <span class="badge">Real measured BPM</span>
+              <span class="badge">Universal video share</span>
+              <span class="badge">Deep-link to app playback</span>
+              <span class="badge">Phone &amp; watch playback</span>
               <span class="badge">USA Play Store target</span>
             </div>
           </article>
@@ -414,30 +578,104 @@
         </div>
       </header>
 
+      <section id="revision" class="card danger">
+        <h2>What changed in this revision</h2>
+        <p>
+          This plan corrects the three weakest assumptions in the first roadmap. They are called out up front because
+          each one changes scope.
+        </p>
+        <ul class="risk-list">
+          <li>
+            <strong>Sharing was the unsolved core, not a detail.</strong> A custom "PulseLink attachment" can't be
+            opened by a recipient who lacks the app, and SMS/MMS strips rich payloads. Revised approach: render every
+            clip to a <strong>self-contained MP4/GIF</strong> (universal playback, drives the share's reach) plus a
+            <strong>deep link</strong> that upgrades to animation + haptics in-app. See
+            <a href="#sharing">Sharing</a>.
+          </li>
+          <li>
+            <strong>"Authentic beat-to-beat timing" may not be obtainable.</strong> Wear OS Health Services exposes
+            heart rate as <strong>BPM samples</strong>, not raw PPG or beat-to-beat (RR/IBI) intervals, for general
+            third-party apps. The clip is therefore reconstructed from a real measured BPM curve, and we drop the
+            promise of raw beat capture. See <a href="#capture">Heartbeat capture</a>.
+          </li>
+          <li>
+            <strong>Authenticity gating was over-engineered for a social app.</strong> "Authentic" now means
+            <em>a real pulse you measured, rendered honestly</em> &mdash; not a fabricated or random number. We keep the
+            fail-on-no-signal rule but drop provenance metadata and medical-grade quality gating from the MVP.
+          </li>
+        </ul>
+      </section>
+
       <section class="two-column">
         <article class="card soft">
           <h2>Product decisions</h2>
           <ul>
-            <li>Use recorded clips, not continuous live sharing.</li>
-            <li>Start recording after a deliberate press-and-hold gesture, initially two seconds.</li>
-            <li>Require valid watch heart sensor data; do not fabricate, smooth over, or replace missing samples with a generic heartbeat.</li>
-            <li>Fail clearly when sensor data cannot be captured, with guidance to tighten the watch, retry, or check permissions.</li>
-            <li>Support both visual animation and vibration playback where hardware allows.</li>
-            <li>Support one-to-one and group sending by relying on Messages conversations.</li>
-            <li>Allow phone playback so recipients without a Pixel Watch can still open the clip.</li>
-            <li>Store only user-created recordings, with delete controls in the app.</li>
+            <li>Recorded clips, not continuous live sharing.</li>
+            <li>Recording starts on a deliberate press-and-hold; exact length is a tuning decision (see open choices).</li>
+            <li>Use real measured heart rate. Never fabricate, randomize, or substitute a generic beat.</li>
+            <li>Fail clearly when no usable signal is captured, with guidance to tighten the watch, retry, or fix permissions.</li>
+            <li>Every clip exports to a universally playable video; in-app playback adds animation and haptics.</li>
+            <li>One-to-one and group sending ride on whatever app the user shares to (Messages, WhatsApp, etc.).</li>
+            <li>Store only user-created recordings, local-first, with delete controls.</li>
+            <li>Non-medical positioning throughout; no health claims, no diagnosis language.</li>
           </ul>
         </article>
 
         <article class="card soft">
           <h2>Recommended platform split</h2>
           <ul>
-            <li><strong>Wear OS app:</strong> records heartbeat, previews animation/haptics, and launches share flow.</li>
-            <li><strong>Android phone app:</strong> handles permissions, clip library, phone playback, and share targets.</li>
-            <li><strong>No custom backend for MVP:</strong> Messages handles delivery, queuing, and groups.</li>
-            <li><strong>Optional standalone watch mode:</strong> let LTE/Wi-Fi watches share directly when available.</li>
+            <li><strong>Wear OS app (<code>:wear</code>):</strong> hold-to-record, Health Services capture, on-watch preview and haptic playback, launches share.</li>
+            <li><strong>Android phone app (<code>:mobile</code>):</strong> permissions, clip library, phone playback, MP4 export, share sheet.</li>
+            <li><strong>Shared module (<code>:shared</code>):</strong> clip schema, serialization, deep-link codec &mdash; used by both apps.</li>
+            <li><strong>No custom backend for MVP:</strong> the OS share sheet handles delivery; a static web player handles no-install recipients.</li>
+            <li><strong>Optional standalone watch mode (later):</strong> direct share from LTE/Wi-Fi watches.</li>
           </ul>
         </article>
+      </section>
+
+      <section id="stack" class="card">
+        <h2>Tech stack &amp; architecture</h2>
+        <div class="two-column" style="margin-top:0">
+          <div>
+            <h3>Stack</h3>
+            <p>
+              <span class="tag">Kotlin</span>
+              <span class="tag">Compose for Wear OS</span>
+              <span class="tag">Jetpack Compose (phone)</span>
+              <span class="tag">Health Services <code>MeasureClient</code></span>
+              <span class="tag">Wearable Data Layer</span>
+              <span class="tag">Horologist</span>
+              <span class="tag">MediaCodec + MediaMuxer</span>
+              <span class="tag">Android App Links</span>
+            </p>
+            <ul>
+              <li><strong>Capture:</strong> <code>health-services-client</code> <code>MeasureClient</code> for on-demand BPM while the gesture is held (not <code>PassiveMonitoringClient</code>, which is for background trends).</li>
+              <li><strong>Watch &harr; phone:</strong> <code>DataClient</code>/<code>ChannelClient</code> to hand the clip to the phone for export and sharing.</li>
+              <li><strong>Video export:</strong> render frames to a <code>Canvas</code>/Compose surface, encode with <code>MediaCodec</code>, mux to MP4 with <code>MediaMuxer</code> (GIF fallback for the smallest size).</li>
+              <li><strong>Deep links:</strong> verified Android App Links so a tapped link opens the app, with a hosted web player as fallback.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Data flow</h3>
+            <div class="flow" aria-label="Data flow from sensor to recipient">
+              <div class="flow-row">
+                <div class="node"><strong>Watch sensor</strong><small>MeasureClient &rarr; BPM samples</small></div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+                <div class="node"><strong>Clip model</strong><small>BPM curve &rarr; beat schedule</small></div>
+              </div>
+              <div class="flow-row">
+                <div class="node"><strong>Data Layer</strong><small>watch &rarr; phone handoff</small></div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+                <div class="node"><strong>Exporter</strong><small>MP4/GIF + deep link</small></div>
+              </div>
+              <div class="flow-row">
+                <div class="node"><strong>Share sheet</strong><small>Messages / WhatsApp / &hellip;</small></div>
+                <span class="arrow" aria-hidden="true">&rarr;</span>
+                <div class="node"><strong>Recipient</strong><small>video now, app for haptics</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="card">
@@ -446,131 +684,264 @@
           <div class="step-number">1</div>
           <div>
             <h3>Open PulseLink on Pixel Watch</h3>
-            <p>The app explains that the clip is personal/social, not a medical measurement, then requests heart-rate and notification permissions.</p>
+            <p>The app explains the clip is personal/social, not a medical measurement, then requests <code>BODY_SENSORS</code> heart-rate permission.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-number">2</div>
           <div>
             <h3>Hold to record</h3>
-            <p>The user presses and holds for about two seconds. If testing shows this feels slow or fatiguing, adjust to a shorter long-press with a clear countdown.</p>
+            <p>Press and hold to start; a ring shows progress and live BPM. Length is tunable &mdash; long enough for a stable reading, short enough to not fatigue the arm.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-number">3</div>
           <div>
-            <h3>Capture the heartbeat clip</h3>
-            <p>The watch captures a short heart sensor sample and converts the observed beat timing into a compact playback payload for animation and haptics. If the sensor is unavailable, permissions are missing, contact quality is poor, or the sample is too sparse to be authentic, the app stops and shows a failed-recording message.</p>
+            <h3>Capture and build the clip</h3>
+            <p>The watch collects BPM samples and converts the measured curve into a beat schedule for animation and haptics. If no usable samples arrive (sensor off, permission denied, poor contact), it stops and shows a failed-recording state &mdash; no invented numbers.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-number">4</div>
           <div>
-            <h3>Preview and share through Messages</h3>
-            <p>The sender previews the clip and chooses Messages from the Android share sheet. Messages provides one-to-one, group, RCS, SMS/MMS fallback, and delayed delivery behavior.</p>
+            <h3>Preview, then export and share</h3>
+            <p>The sender previews on-watch (or on phone), then taps share. PulseLink exports an MP4/GIF and opens the system share sheet with a caption containing the deep link. The recipient app/channel is the user's choice.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-number">5</div>
           <div>
             <h3>Recipient plays the pulse</h3>
-            <p>The recipient opens a small PulseLink attachment or deep link. On watches it animates and vibrates; on phones it animates and can use phone haptics.</p>
+            <p>Anyone sees the video play inline immediately. Tapping the link opens richer playback &mdash; animated heart plus haptics in the app, or the web player if the app isn't installed.</p>
           </div>
         </div>
       </section>
 
-      <section class="three-column">
-        <article class="card soft">
-          <h2>Clip format</h2>
-          <p>
-            Store a compact app-owned file, such as JSON with sensor-derived beat offsets, BPM calculated from those
-            samples, duration, creation timestamp, sender display name, sensor quality metadata, and an optional visual
-            theme.
-          </p>
-          <p>
-            Avoid storing raw health streams when possible, but keep enough provenance to prove the clip came from a
-            real recording session. The playback clip should recreate the authentic rhythm without acting like a medical
-            record.
-          </p>
-        </article>
-
-        <article class="card soft">
-          <h2>RCS and Messages</h2>
-          <p>
-            Android apps generally cannot force RCS delivery or customize RCS-native presentation the way Google
-            Messages can internally. The MVP should use the platform share intent and let Messages choose RCS, SMS, or
-            MMS based on the conversation.
-          </p>
-          <p>
-            A rich-looking share can still include a short message, thumbnail, deep link, and attachment that opens
-            PulseLink playback.
-          </p>
-        </article>
-
-        <article class="card soft">
-          <h2>Privacy stance</h2>
-          <p>
-            For the MVP, rely on Messages transport security and keep app storage local. Do not claim end-to-end
-            encryption unless the selected Messages conversation provides it.
-          </p>
-          <p>
-            A future direct-send service could add app-level end-to-end encryption, explicit trusted contacts, blocking,
-            and reporting.
-          </p>
-        </article>
+      <section id="capture" class="card callout">
+        <h2>Heartbeat capture &mdash; the #1 technical risk</h2>
+        <p>
+          The product depends on turning a pulse into a believable rhythm. The honest constraint: <strong>Health
+          Services delivers heart rate as BPM samples</strong> (roughly one per second, with an availability state),
+          <strong>not raw optical data or beat-to-beat RR/IBI intervals</strong>, for general third-party Wear OS apps.
+          So we cannot capture the literal spacing of individual beats.
+        </p>
+        <p><strong>Design that works within that:</strong></p>
+        <ul>
+          <li>Sample BPM with <code>MeasureClient</code> for the hold duration and keep the per-second values plus availability flags.</li>
+          <li>Reconstruct a beat schedule from the measured BPM curve (e.g. instantaneous interval = 60000&nbsp;ms / current&nbsp;BPM), so the playback tempo tracks the user's <em>real</em> pulse and its rises and falls.</li>
+          <li>Label the source honestly in the schema: <code>"measured"</code> (real BPM curve) vs a future <code>"raw-ibi"</code> if a device/API ever exposes true intervals.</li>
+          <li><strong>Spike first:</strong> before committing, measure on real Pixel Watch hardware how fast <code>MeasureClient</code> reaches a stable reading, the sample cadence, and how often availability drops. This de-risks every downstream decision.</li>
+        </ul>
+        <p>
+          Net effect: the clip is an authentic rendering of a real measured pulse, not a fake one &mdash; but we stop
+          claiming raw beat-by-beat fidelity the first plan implied.
+        </p>
       </section>
 
-      <section class="card">
-        <h2>Implementation roadmap</h2>
-        <div class="timeline">
-          <div class="phase success">
-            <strong>Phase 1: Prototype the watch recording loop</strong>
-            <span>Build a Wear OS screen with hold-to-record, Health Services heart-rate access, permission prompts, recording progress, explicit sensor failure states, and local preview playback.</span>
-          </div>
-          <div class="phase">
-            <strong>Phase 2: Define clip serialization and playback</strong>
-            <span>Create a compact heartbeat clip schema, save clips locally, and implement matching watch and phone animation/haptic playback.</span>
-          </div>
-          <div class="phase">
-            <strong>Phase 3: Add Android companion app</strong>
-            <span>Implement phone permissions, clip library, playback, delete controls, and watch-phone data handoff using Wear OS data APIs.</span>
-          </div>
-          <div class="phase">
-            <strong>Phase 4: Share through Messages</strong>
-            <span>Use Android share intents for clip attachments or deep links, with Messages as the intended channel and support for groups through existing conversations.</span>
-          </div>
-          <div class="phase">
-            <strong>Phase 5: Play Store hardening</strong>
-            <span>Polish onboarding, add privacy disclosures, test Pixel Watch battery impact, validate USA Play Store health-data policy requirements, and remove medical-sounding claims.</span>
-          </div>
-          <div class="phase">
-            <strong>Long-term goals</strong>
-            <span>Add trusted contacts, blocking and reporting, richer animations, configurable haptics, app-level encryption for non-Messages delivery, and broader Wear OS device support.</span>
-          </div>
-        </div>
+      <section id="sharing" class="card">
+        <h2>Sharing: how a clip actually reaches someone</h2>
+        <p>
+          The first plan's "custom attachment through Messages" fails for any recipient without the app. We evaluated
+          three delivery formats against the goals that matter: <em>plays with no install</em>, <em>survives
+          SMS/MMS/RCS</em>, <em>preserves haptics</em>, and <em>drives installs</em>.
+        </p>
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>No-install playback</th>
+              <th>Survives messaging</th>
+              <th>Haptics</th>
+              <th>Drives installs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MP4 / GIF video</td>
+              <td><span class="pill win">Yes</span></td>
+              <td><span class="pill win">Yes</span></td>
+              <td><span class="pill lose">No</span></td>
+              <td><span class="pill mid">Weak</span></td>
+            </tr>
+            <tr>
+              <td>Web-player deep link</td>
+              <td><span class="pill mid">Tap req'd</span></td>
+              <td><span class="pill win">Yes</span></td>
+              <td><span class="pill mid">Web Vibration*</span></td>
+              <td><span class="pill win">Strong</span></td>
+            </tr>
+            <tr>
+              <td>App-only custom file</td>
+              <td><span class="pill lose">No</span></td>
+              <td><span class="pill lose">No</span></td>
+              <td><span class="pill win">Full</span></td>
+              <td><span class="pill lose">N/A</span></td>
+            </tr>
+            <tr>
+              <td><strong>Hybrid (recommended)</strong></td>
+              <td><span class="pill pick">Pick</span></td>
+              <td><span class="pill pick">Pick</span></td>
+              <td><span class="pill pick">In-app</span></td>
+              <td><span class="pill pick">Pick</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:14px">
+          <strong>Recommendation &mdash; hybrid:</strong> attach the MP4/GIF so the clip plays inline for everyone with
+          zero friction, and put the deep link in the caption. Recipients with the app get animation + real haptics;
+          recipients without it get the video now and a one-tap path to install. This is also the cold-start engine:
+          every share is an ad that already works.
+        </p>
+        <p style="color:var(--muted);font-size:0.85rem;margin:0">
+          *Web Vibration API haptics are mobile-browser-only and inconsistent; treat web haptics as best-effort, not a
+          guarantee.
+        </p>
+      </section>
+
+      <section id="schema" class="card">
+        <h2>Clip schema</h2>
+        <p>One compact, versioned, app-owned object &mdash; defined in <code>:shared</code> and used by both apps and the web player.</p>
+        <pre><code>{
+  "v": 1,                       // schema version
+  "createdAt": "2026-06-29T18:30:00Z",
+  "durationMs": 8000,
+  "bpmAvg": 72,
+  "bpmCurve": [70, 71, 73, 72, 74, 72, 71, 72],  // one BPM value per second
+  "beats": [0, 833, 1657, 2479, 3290, ...],       // ms offsets, reconstructed from bpmCurve
+  "source": "measured",         // "measured" | (future) "raw-ibi"
+  "sender": "Jon",              // display name only
+  "theme": "rose"               // visual identity
+}</code></pre>
+        <p style="margin-top:14px">
+          <strong>Deep-link encoding:</strong> serialize a minimal subset
+          (<code>v, durationMs, bpmCurve, source, theme</code>) to compact binary, base64url it, and put it in the URL
+          fragment &mdash; e.g. <code>https://pulselink.app/p#&lt;payload&gt;</code>. The fragment keeps the payload
+          client-side (it never hits a server log), and the web player decodes it locally. <code>beats</code> is derived
+          on playback, so it stays out of the link to keep it short.
+        </p>
       </section>
 
       <section class="two-column">
+        <article class="card soft">
+          <h2>Privacy stance</h2>
+          <p>
+            Local-first: clips live on the device and the encoded link, with delete controls in-app. The deep-link
+            payload sits in the URL <em>fragment</em>, so it isn't sent to the web player's server.
+          </p>
+          <p>
+            Rely on the chosen messaging app's transport security; do not claim end-to-end encryption unless that
+            conversation actually provides it. Store only a display name and the rhythm &mdash; no account, no contacts
+            upload, no raw health stream.
+          </p>
+        </article>
+        <article class="card soft">
+          <h2>Messaging reality</h2>
+          <p>
+            An app cannot force RCS or customize RCS-native presentation. We share via the platform intent and let the
+            chosen app pick RCS/SMS/MMS. Because the primary payload is a standard video, it degrades gracefully even on
+            MMS.
+          </p>
+          <p>
+            The deep link needs a fallback page (open app, else web player, else install) so a tap never dead-ends.
+          </p>
+        </article>
+      </section>
+
+      <section id="distribution" class="card">
+        <h2>Distribution &amp; cold-start</h2>
+        <p>
+          PulseLink is a two-sided product &mdash; it's only fun if the person you send to engages. The hybrid format is
+          the answer to the classic chicken-and-egg problem:
+        </p>
+        <ul>
+          <li><strong>Zero-friction first contact:</strong> the recipient always sees a working video, even with no app and no tap.</li>
+          <li><strong>Built-in install funnel:</strong> the caption link routes non-users to a web player branded for install; the "send one back" CTA converts recipients into senders.</li>
+          <li><strong>Seed loop:</strong> couples and close friends (the natural first audience) share back and forth, so each install tends to create the next.</li>
+          <li><strong>Web player as catch-all:</strong> even iOS recipients (no Wear app) can view and reply via the web, widening reach beyond Android.</li>
+        </ul>
+      </section>
+
+      <section id="metrics" class="card soft">
+        <h2>Target user, metrics &amp; money</h2>
+        <div class="three-column" style="margin-top:0">
+          <div>
+            <h3>Who it's for</h3>
+            <p>Couples and close friends who already send affection over Messages &mdash; people for whom "here's my actual heartbeat" lands as intimate, not clinical. Pixel Watch owners are the seed; phone/web recipients widen the funnel.</p>
+          </div>
+          <div>
+            <h3>Success metrics</h3>
+            <ul>
+              <li>Capture success rate (clips finished vs. sensor-failed).</li>
+              <li>Share-through rate (previews that get sent).</li>
+              <li>Recipient tap-through on the deep link.</li>
+              <li>Reply / "send one back" rate &mdash; the viral coefficient.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Money (later)</h3>
+            <p>MVP is free to maximize spread. Later: premium themes/haptic patterns, longer clips, or a small one-time unlock. No data sale &mdash; that would break the privacy stance.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="roadmap" class="card">
+        <h2>Implementation roadmap</h2>
+        <p style="margin-top:-4px">Re-sequenced so the two genuine unknowns &mdash; sensor capture and share delivery &mdash; are proven <em>before</em> polish.</p>
+        <div class="timeline">
+          <div class="phase danger">
+            <strong>Phase 0: De-risk spikes (do first)</strong>
+            <span>Two throwaway prototypes on real hardware: (a) <code>MeasureClient</code> capture &mdash; time-to-stable, cadence, dropout behavior; (b) export an MP4 and send it through Messages/WhatsApp to confirm it plays inline. Outcomes set the recording length and confirm the hybrid approach.</span>
+          </div>
+          <div class="phase success">
+            <strong>Phase 1: Watch recording loop</strong>
+            <span>Compose for Wear screen with hold-to-record, live BPM, permission prompts, progress, explicit failure states, and on-watch preview playback (animation + haptics).</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 2: Clip schema &amp; playback</strong>
+            <span>Implement the <code>:shared</code> schema and beat reconstruction; matching watch + phone animation/haptic playback from the same model.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 3: Phone companion + handoff</strong>
+            <span>Phone permissions, clip library, playback, delete controls, and watch&rarr;phone transfer via the Wearable Data Layer.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 4: Export &amp; hybrid share</strong>
+            <span>MP4/GIF exporter, deep-link codec, App Links, and the hosted web player with app/install fallback. Wire the share sheet.</span>
+          </div>
+          <div class="phase">
+            <strong>Phase 5: Play Store hardening</strong>
+            <span>Onboarding, privacy disclosures, battery testing, USA Play Store health-data policy review, remove any medical-sounding language.</span>
+          </div>
+          <div class="phase">
+            <strong>Long-term</strong>
+            <span>Trusted contacts, blocking/reporting, richer themes and configurable haptics, app-level encryption for direct send, standalone LTE watch sharing, broader Wear OS device support.</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="risks" class="two-column">
         <article class="card callout">
           <h2>Technical pitfalls</h2>
           <ul class="risk-list">
-            <li><strong>Heart-rate availability:</strong> third-party access may be intermittent and can vary by watch state, battery, permissions, and sensor contact. Because authenticity is required, these cases should block clip creation rather than fall back to a generic pulse.</li>
-            <li><strong>Background limits:</strong> recording should be foreground and intentional; continuous background capture is harder and battery-heavy.</li>
-            <li><strong>RCS limitations:</strong> the app can share to Messages, but cannot guarantee an RCS send or custom RCS UI.</li>
-            <li><strong>Attachment fallback:</strong> SMS/MMS conversations may compress, reject, or fail to deliver richer payloads; deep links need a fallback install/open page.</li>
-            <li><strong>Haptic fidelity:</strong> Pixel Watch and Android phones have different motors, so playback will approximate rather than perfectly reproduce a heartbeat.</li>
-            <li><strong>Health policy:</strong> heart data is sensitive. The app needs clear consent, minimal retention, deletion, and non-medical positioning.</li>
+            <li><strong>Beat timing isn't exposed:</strong> no raw RR/IBI for general apps &mdash; the rhythm is reconstructed from BPM. Validate the feel of reconstruction in the Phase 0 spike.</li>
+            <li><strong>Sensor availability:</strong> third-party HR access varies with contact, motion, battery, and permissions. Authenticity means these cases block creation rather than fake a beat.</li>
+            <li><strong>Background limits:</strong> capture is foreground and intentional; continuous background reads are battery-heavy and harder &mdash; out of scope.</li>
+            <li><strong>MMS compression:</strong> SMS/MMS may transcode or shrink the video; test export bitrate/size to stay deliverable.</li>
+            <li><strong>RCS limits:</strong> the app can share to Messages but can't guarantee an RCS send or custom RCS UI.</li>
+            <li><strong>Haptic fidelity:</strong> watch and phone motors differ; playback approximates rather than perfectly reproduces a heartbeat.</li>
+            <li><strong>Health policy:</strong> heart data is sensitive &mdash; clear consent, minimal retention, easy deletion, non-medical positioning.</li>
           </ul>
         </article>
 
         <article class="card">
           <h2>Open implementation choices</h2>
           <ul>
-            <li>Choose the initial recording length after testing sensor startup time, user comfort, and the minimum sample quality needed for an authentic pulse.</li>
-            <li>Decide whether shared clips are files, links, or both. A hybrid gives the best recipient fallback.</li>
-            <li>Decide whether clips expire or remain until manually deleted.</li>
-            <li>Choose a visual identity for heartbeat cards so Messages shares look recognizable.</li>
-            <li>Validate whether standalone LTE watch sharing is reliable enough for MVP or should route through the paired phone first.</li>
+            <li>Recording length &mdash; resolved by the Phase 0 capture spike (sensor warm-up vs. comfort vs. a stable reading).</li>
+            <li>MP4 vs GIF as the default export (quality/haptic-cue audio vs. smallest size and autoplay).</li>
+            <li>Whether clips expire or persist until deleted.</li>
+            <li>Visual identity so PulseLink videos are recognizable in a thread.</li>
+            <li>Whether the web player is hosted on GitHub Pages or a small custom domain for nicer link previews.</li>
+            <li>Whether standalone LTE-watch sharing is reliable enough for MVP or should route through the paired phone.</li>
           </ul>
         </article>
       </section>
